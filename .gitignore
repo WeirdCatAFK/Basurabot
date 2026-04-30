@@ -24,6 +24,10 @@ __pycache__/
 venv/
 env/
 
+# Node
+node_modules/
+package-lock.json
+
 # IDE / OS
 .vscode/
 .idea/
