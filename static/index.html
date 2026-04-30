@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Basurabot — Detector de Basura en Vivo</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+            background: #0d1117;
+            color: #e6edf3;
+            min-height: 100vh;
+            padding: 24px;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #4ade80, #22d3ee);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        header p {
+            color: #8b949e;
+            margin-top: 4px;
+            font-size: 0.95rem;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto 24px;
+        }
+        @media (max-width: 900px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+        .panel {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .panel-header {
+            padding: 12px 16px;
+            border-bottom: 1px solid #30363d;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+        }
+        .badge {
+            background: #1f6feb;
+            color: white;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .badge.live::before {
+            content: "● ";
+            color: #f85149;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            50% { opacity: 0.4; }
+        }
+        .stream {
+            width: 100%;
+            display: block;
+            background: #000;
+            aspect-ratio: 4 / 3;
+            object-fit: contain;
+        }
+        .stats {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .stats-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+        .meta {
+            color: #8b949e;
+            font-size: 0.85rem;
+        }
+        .meta code {
+            background: #0d1117;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #79c0ff;
+        }
+        .detections {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .detection {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            padding: 8px 14px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+        .detection .count {
+            background: #238636;
+            color: white;
+            padding: 1px 8px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .detection.empty {
+            color: #6e7681;
+            font-style: italic;
+        }
+        .fps {
+            font-variant-numeric: tabular-nums;
+            color: #4ade80;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Basurabot</h1>
+        <p>Detección de basura en vivo — 6 categorías</p>
+    </header>
+
+    <div class="grid">
+        <div class="panel">
+            <div class="panel-header">
+                <span>Cámara en vivo</span>
+                <span class="badge live">EN VIVO</span>
+            </div>
+            <img class="stream" src="/stream/raw" alt="Vídeo de la cámara">
+        </div>
+        <div class="panel">
+            <div class="panel-header">
+                <span>Detecciones</span>
+                <span class="badge live">EN VIVO</span>
+            </div>
+            <img class="stream" src="/stream/annotated" alt="Vídeo con detecciones">
+        </div>
+    </div>
+
+    <div class="stats">
+        <div class="stats-header">
+            <span>Estadísticas</span>
+            <span class="meta">
+                Modelo <code id="model">—</code>
+                · Dispositivo <code id="device">—</code>
+                · <span class="fps"><span id="fps">0.0</span> FPS</span>
+            </span>
+        </div>
+        <div class="detections" id="detections">
+            <span class="detection empty">Sin detecciones por ahora</span>
+        </div>
+    </div>
+
+    <script>
+        const TRANSLATIONS = {
+            "Plastic": "Plástico",
+            "Glass": "Vidrio",
+            "Metal": "Metal",
+            "Paper/Cardboard": "Papel/Cartón",
+            "Organic": "Orgánico",
+            "Other": "Otros",
+        };
+        const t = (name) => TRANSLATIONS[name] || name;
+
+        async function refreshStats() {
+            try {
+                const r = await fetch("/stats");
+                const data = await r.json();
+                document.getElementById("fps").textContent = data.fps.toFixed(1);
+                document.getElementById("model").textContent = data.model;
+                document.getElementById("device").textContent = data.device;
+
+                const container = document.getElementById("detections");
+                const entries = Object.entries(data.detections);
+                if (entries.length === 0) {
+                    container.innerHTML = '<span class="detection empty">Sin detecciones en este momento</span>';
+                } else {
+                    container.innerHTML = entries
+                        .sort((a, b) => b[1] - a[1])
+                        .map(([name, count]) =>
+                            `<span class="detection">${t(name)}<span class="count">${count}</span></span>`
+                        ).join("");
+                }
+            } catch (e) {
+                console.error("stats fetch failed", e);
+            }
+        }
+        setInterval(refreshStats, 500);
+        refreshStats();
+    </script>
+</body>
+</html>

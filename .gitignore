@@ -1,0 +1,35 @@
+# Secrets
+kaggle.json
+.env
+.env.*
+
+# Datasets and models (large files, regenerate via scripts)
+dataset/
+roboflow_datasets/
+runs/
+*.pt
+!yolo11n.pt
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual envs
+.venv/
+venv/
+env/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Claude Code
+.claude/
+CLAUDE.md
