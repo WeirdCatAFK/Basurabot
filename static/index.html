@@ -1,177 +1,246 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Basurabot — Detector de Basura en Vivo</title>
+
+    <title>Basurabot</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-            background: #0d1117;
-            color: #e6edf3;
-            min-height: 100vh;
-            padding: 24px;
+         :root {
+            --bg: #f6fffb;
+            --card: #ffffff;
+            --border: #d9f3e8;
+            --primary: #5fd1a9;
+            /* un poco más fuerte */
+            --soft: #d9f7ee;
+            --text: #2e3a38;
+            --sub: #7b8f8c;
         }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg);
+            margin: 0;
+            padding: 30px;
+            color: var(--text);
+        }
+        /* HEADER */
+        
         header {
             text-align: center;
-            margin-bottom: 24px;
+            margin-bottom: 30px;
         }
+        
+        .logo {
+            width: 165px;
+            /* ligeramente más grande */
+            margin-bottom: 10px;
+        }
+        
         header h1 {
-            font-size: 2rem;
-            font-weight: 700;
-            background: linear-gradient(135deg, #4ade80, #22d3ee);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
+            font-size: 2.2rem;
+            color: var(--primary);
+            margin: 0;
         }
+        
         header p {
-            color: #8b949e;
-            margin-top: 4px;
-            font-size: 0.95rem;
+            color: var(--sub);
+            font-weight: 500;
         }
+        /* GRID */
+        
         .grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            max-width: 1400px;
-            margin: 0 auto 24px;
+            gap: 24px;
+            max-width: 1300px;
+            margin: auto;
         }
-        @media (max-width: 900px) {
-            .grid { grid-template-columns: 1fr; }
+        
+        @media (max-width:900px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
         }
+        /* PANEL */
+        
         .panel {
-            background: #161b22;
-            border: 1px solid #30363d;
-            border-radius: 12px;
+            background: var(--card);
+            border-radius: 16px;
+            border: 1px solid var(--border);
             overflow: hidden;
-            display: flex;
-            flex-direction: column;
         }
+        
         .panel-header {
-            padding: 12px 16px;
-            border-bottom: 1px solid #30363d;
+            padding: 14px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            background: var(--soft);
             font-weight: 600;
         }
-        .badge {
-            background: #1f6feb;
-            color: white;
-            padding: 2px 10px;
-            border-radius: 999px;
-            font-size: 0.75rem;
-            font-weight: 500;
+        /* EN VIVO */
+        
+        .live {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
         }
-        .badge.live::before {
-            content: "● ";
-            color: #f85149;
+        
+        .dot {
+            width: 8px;
+            height: 8px;
+            background: #4ade80;
+            border-radius: 50%;
             animation: pulse 1.5s infinite;
         }
+        
         @keyframes pulse {
-            50% { opacity: 0.4; }
+            50% {
+                opacity: 0.3;
+            }
         }
+        /* VIDEO */
+        
         .stream {
             width: 100%;
-            display: block;
-            background: #000;
-            aspect-ratio: 4 / 3;
-            object-fit: contain;
+            aspect-ratio: 4/3;
+            background: black;
         }
+        /* STATS */
+        
         .stats {
-            max-width: 1400px;
-            margin: 0 auto;
-            background: #161b22;
-            border: 1px solid #30363d;
-            border-radius: 12px;
-            padding: 20px;
+            margin-top: 30px;
+            background: var(--card);
+            border-radius: 16px;
+            padding: 25px;
+            border: 1px solid var(--border);
         }
-        .stats-header {
+        /* METRICS ESTILO NUEVO */
+        
+        .metrics {
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            margin-bottom: 16px;
-            font-weight: 600;
+            gap: 20px;
+            margin-bottom: 20px;
         }
-        .meta {
-            color: #8b949e;
-            font-size: 0.85rem;
+        
+        .metric {
+            flex: 1;
+            background: linear-gradient(135deg, #e8faf4, #d9f7ee);
+            padding: 18px;
+            border-radius: 14px;
+            text-align: center;
+            transition: 0.2s;
         }
-        .meta code {
-            background: #0d1117;
-            padding: 2px 6px;
-            border-radius: 4px;
-            color: #79c0ff;
+        
+        .metric:hover {
+            transform: translateY(-2px);
         }
+        
+        .metric-title {
+            font-size: 0.8rem;
+            color: var(--sub);
+            margin-bottom: 5px;
+        }
+        
+        .metric-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        /* DETECTIONS */
+        
         .detections {
             display: flex;
             flex-wrap: wrap;
-            gap: 8px;
+            gap: 10px;
         }
+        
         .detection {
-            background: #0d1117;
-            border: 1px solid #30363d;
-            padding: 8px 14px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.9rem;
+            background: var(--soft);
+            padding: 8px 12px;
+            border-radius: 10px;
         }
-        .detection .count {
-            background: #238636;
+        
+        .count {
+            background: var(--primary);
             color: white;
-            padding: 1px 8px;
+            padding: 2px 7px;
             border-radius: 999px;
-            font-size: 0.8rem;
-            font-weight: 600;
+            margin-left: 5px;
         }
-        .detection.empty {
-            color: #6e7681;
-            font-style: italic;
-        }
-        .fps {
-            font-variant-numeric: tabular-nums;
-            color: #4ade80;
+        
+        .empty {
+            color: var(--sub);
         }
     </style>
 </head>
+
 <body>
+
     <header>
+        <img src="/static/basurabot.png" class="logo">
         <h1>Basurabot</h1>
-        <p>Detección de basura en vivo — 6 categorías</p>
+        <p>Detectando el mundo para un futuro más limpio 🌱</p>
     </header>
 
     <div class="grid">
+
         <div class="panel">
             <div class="panel-header">
-                <span>Cámara en vivo</span>
-                <span class="badge live">EN VIVO</span>
+                <span>Cámara</span>
+                <div class="live">
+                    <div class="dot"></div>
+                    EN VIVO
+                </div>
             </div>
-            <img class="stream" src="/stream/raw" alt="Vídeo de la cámara">
+            <img class="stream" src="/stream/raw">
         </div>
+
         <div class="panel">
             <div class="panel-header">
                 <span>Detecciones</span>
-                <span class="badge live">EN VIVO</span>
+                <div class="live">
+                    <div class="dot"></div>
+                    EN VIVO
+                </div>
             </div>
-            <img class="stream" src="/stream/annotated" alt="Vídeo con detecciones">
+            <img class="stream" src="/stream/annotated">
         </div>
+
     </div>
 
     <div class="stats">
-        <div class="stats-header">
-            <span>Estadísticas</span>
-            <span class="meta">
-                Modelo <code id="model">—</code>
-                · Dispositivo <code id="device">—</code>
-                · <span class="fps"><span id="fps">0.0</span> FPS</span>
-            </span>
+
+        <div class="metrics">
+
+            <div class="metric">
+                <div class="metric-title">FPS</div>
+                <div class="metric-value" id="fps">0</div>
+            </div>
+
+            <div class="metric">
+                <div class="metric-title">Modelo</div>
+                <div class="metric-value" id="model">-</div>
+            </div>
+
+            <div class="metric">
+                <div class="metric-title">Dispositivo</div>
+                <div class="metric-value" id="device">-</div>
+            </div>
+
         </div>
+
         <div class="detections" id="detections">
-            <span class="detection empty">Sin detecciones por ahora</span>
+            <span class="empty">Sin detecciones</span>
         </div>
+
     </div>
 
     <script>
@@ -183,33 +252,33 @@
             "Organic": "Orgánico",
             "Other": "Otros",
         };
-        const t = (name) => TRANSLATIONS[name] || name;
 
-        async function refreshStats() {
-            try {
-                const r = await fetch("/stats");
-                const data = await r.json();
-                document.getElementById("fps").textContent = data.fps.toFixed(1);
-                document.getElementById("model").textContent = data.model;
-                document.getElementById("device").textContent = data.device;
+        const t = (n) => TRANSLATIONS[n] || n;
 
-                const container = document.getElementById("detections");
-                const entries = Object.entries(data.detections);
-                if (entries.length === 0) {
-                    container.innerHTML = '<span class="detection empty">Sin detecciones en este momento</span>';
-                } else {
-                    container.innerHTML = entries
-                        .sort((a, b) => b[1] - a[1])
-                        .map(([name, count]) =>
-                            `<span class="detection">${t(name)}<span class="count">${count}</span></span>`
-                        ).join("");
-                }
-            } catch (e) {
-                console.error("stats fetch failed", e);
+        async function refresh() {
+            const r = await fetch("/stats");
+            const data = await r.json();
+
+            document.getElementById("fps").textContent = data.fps;
+            document.getElementById("model").textContent = data.model;
+            document.getElementById("device").textContent = data.device;
+
+            const container = document.getElementById("detections");
+            const entries = Object.entries(data.detections);
+
+            if (entries.length === 0) {
+                container.innerHTML = '<span class="empty">Sin detecciones</span>';
+            } else {
+                container.innerHTML = entries.map(([name, count]) =>
+                    `<div class="detection">${t(name)} <span class="count">${count}</span></div>`
+                ).join("");
             }
         }
-        setInterval(refreshStats, 500);
-        refreshStats();
+
+        setInterval(refresh, 500);
+        refresh();
     </script>
+
 </body>
+
 </html>
