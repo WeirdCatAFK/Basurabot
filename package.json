@@ -1,0 +1,17 @@
+{
+  "name": "basurabot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "YOLOv11 trash detector — npm scripts wrap the Python pipeline so you can run everything with `npm run <task>`.",
+  "scripts": {
+    "setup": "conda create -n basurabot python=3.12 -y && conda run -n basurabot --no-capture-output pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124 && conda run -n basurabot --no-capture-output pip install ultralytics kagglehub scikit-learn opencv-python roboflow pyyaml fastapi uvicorn[standard]",
+    "dataset": "conda run -n basurabot --no-capture-output python download_dataset.py",
+    "roboflow": "conda run -n basurabot --no-capture-output python download_roboflow.py",
+    "prepare": "conda run -n basurabot --no-capture-output python prepare_data.py",
+    "train": "set PYTHONIOENCODING=utf-8 && conda run -n basurabot --no-capture-output python train_yolo.py",
+    "camera": "conda run -n basurabot --no-capture-output python camera_test.py",
+    "web": "conda run -n basurabot --no-capture-output python app.py",
+    "web:cpu": "set BASURABOT_DEVICE=cpu && conda run -n basurabot --no-capture-output python app.py",
+    "pipeline": "npm run dataset && npm run roboflow && npm run prepare && npm run train"
+  }
+}

@@ -26,11 +26,13 @@ pip install ultralytics kagglehub scikit-learn opencv-python roboflow pyyaml
 ```
 
 Place your Kaggle credentials in `kaggle.json` at the project root:
+
 ```json
 {"username": "your_username", "key": "your_api_key"}
 ```
 
 Set your Roboflow API key as an environment variable:
+
 ```bash
 # Windows (PowerShell)
 $env:ROBOFLOW = "your_roboflow_api_key"
@@ -69,16 +71,26 @@ python camera_test.py
 
 Opens your webcam and runs real-time detection. Press **Q** to quit. The script automatically picks up the latest trained model from `runs/detect/`.
 
+## Web demo
+
+FastAPI backend that streams the raw and annotated webcam feeds side by side, plus live FPS and per-class detection counts.
+
+```bash
+conda activate basurabot && set BASURABOT_DEVICE=cuda && python app.py
+```
+
+Then open [http://localhost:8000](http://localhost:8000). Drop `BASURABOT_DEVICE=cpu` to use CUDA once the GPU is free.
+
 ## Project layout
 
-| File | Role |
-|---|---|
-| `download_dataset.py` | Downloads TACO from Kaggle |
-| `download_roboflow.py` | Downloads two Roboflow trash datasets |
-| `prepare_data.py` | Merges all datasets and remaps to 6 broad classes |
-| `train_yolo.py` | Trains YOLOv11 (auto-detects GPU) |
-| `camera_test.py` | Live webcam inference |
-| `yolo11n.pt` | Pretrained YOLOv11 nano weights (starting point) |
+| File                     | Role                                              |
+| ------------------------ | ------------------------------------------------- |
+| `download_dataset.py`  | Downloads TACO from Kaggle                        |
+| `download_roboflow.py` | Downloads two Roboflow trash datasets             |
+| `prepare_data.py`      | Merges all datasets and remaps to 6 broad classes |
+| `train_yolo.py`        | Trains YOLOv11 (auto-detects GPU)                 |
+| `camera_test.py`       | Live webcam inference                             |
+| `yolo11n.pt`           | Pretrained YOLOv11 nano weights (starting point)  |
 
 ## Tweaking the model
 
